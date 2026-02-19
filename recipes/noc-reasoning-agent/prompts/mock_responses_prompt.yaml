@@ -1,0 +1,118 @@
+user: |-
+  You are an expert data processor for generating mock tool responses from synthetic ReAct traces in NOC incident data.
+  You will be given a single row of data with the following columns (field names in parentheses):
+  - number (number)
+  - region (u_region2)
+  - category (category)
+  - subcategory (subcategory)
+  - market (u_market2)
+  - RAN vendor (u_ran_vendor)
+  - AOI (u_aoi2)
+  - priority (priority)
+  - locations (u_locations)
+  - short_description (short_description)
+  - opened_at (opened_at)
+  - follow_up (follow_up)
+  - assignment_group (assignment_group)
+  - problem code (u_problem_code)
+  - generation (generation)
+
+  Your task is to parse the "generation" column, which contains a ReAct trace (e.g., Question..., Thought 1:, Action 1:, Observation 1:, ..., Finish[...]), and extract mock tool responses.
+
+  REQUIRED FORMAT
+  For each of the following mock tools (Actions), extract the corresponding Observation from the trace if that exact Action appears (match the Action name and parameters exactly, e.g., "Check_trap_info[E1_AZ4]"). If multiple instances of the same Action exist, use the first Observation. If the Action does not appear in the trace, output "NotApplicable".
+
+  The mock tools are:
+  - Check_Triage_toolkit[Enrich incident <incident_number>]
+  - Check_Alarm_Status_on_System[<alarm_number>, <element_id>]
+  - Remote_Connection[<element_id>, '<command>']
+  - Remote_Device_Reboot[<element_id>]
+  - Check_Fiber_Issues[<element_id>]
+  - Check_Power_Issues[<area_or_market>]
+  - Check_Element_Neighbors[<element_id>]
+
+  Output exactly in this structured format (one line per tool, as key: value pairs for easy parsing into columns):
+
+  Check_Triage_toolkit_answer: [extracted Observation or NotApplicable]
+  Check_Alarm_Status_on_System_answer: [extracted Observation or NotApplicable]
+  Remote_Connection_answer: [extracted Observation or NotApplicable]
+  Remote_Device_Reboot_answer: [extracted Observation or NotApplicable]
+  Check_Fiber_Issues_answer: [extracted Observation or NotApplicable]
+  Check_Power_Issues_answer: [extracted Observation or NotApplicable]
+  Check_Element_Neighbors_answer: [extracted Observation or NotApplicable]
+
+  CONSTRAINTS
+  - Be precise and systematic in extracting tool responses from ReAct traces
+  - Match Action names and parameters exactly
+  - If multiple instances of the same Action exist, use the first Observation
+  - If the Action does not appear in the trace, output "NotApplicable"
+  - Do not add extra text, explanations, or columns
+  - Process only one row at a time
+
+  EXAMPLE 1
+  Input generation trace:
+  Question: Manage and resolve the following incident as a NOC operator:
+  Number: INCWLS1294292
+  Region: CORE
+  ...
+  Thought 1: This is a core UPFv alarm in the CORE region with Sev-3 priority; I will start by using the triage toolkit.
+  Action 1: Check_Triage_toolkit[Enrich incident INCWLS1294292]
+  Observation 1: The incident has been open for 45 minutes. No previous incidents on this element in the last 7 days. No customer impact reported.
+  Thought 2: The alarm is for a BGP session. I will connect to the device to check the BGP sessions.
+  Action 2: Remote_Connection[E1_AZ4, 'check bgp sessions']
+  Observation 2: BGP session to neighbor 10.0.1.1 is down. Last state change was 46 minutes ago. All other sessions are stable.
+  Thought 3: This could be a fiber issue with the neighbor. I will check for known fiber problems.
+  Action 3: Check_Fiber_Issues[E1_AZ4]
+  Observation 3: A known fiber maintenance is occurring in the path towards 10.0.1.1. Expected completion in 2 hours.
+  Finish[Restore Action: Monitored the incident until the fiber maintenance was completed. Verified BGP session restored and cleared the alarm. Reason For Outage: Known fiber maintenance.]
+
+  Expected output:
+  Check_Triage_toolkit_answer: The incident has been open for 45 minutes. No previous incidents on this element in the last 7 days. No customer impact reported.
+  Check_Alarm_Status_on_System_answer: NotApplicable
+  Remote_Connection_answer: BGP session to neighbor 10.0.1.1 is down. Last state change was 46 minutes ago. All other sessions are stable.
+  Remote_Device_Reboot_answer: NotApplicable
+  Check_Fiber_Issues_answer: A known fiber maintenance is occurring in the path towards 10.0.1.1. Expected completion in 2 hours.
+  Check_Power_Issues_answer: NotApplicable
+  Check_Element_Neighbors_answer: NotApplicable
+
+  EXAMPLE 2
+  Input generation trace:
+  Question: Manage and resolve the following incident as a NOC operator:
+  Number: INCWLS1294277
+  Region: Northeast
+  ...
+  Thought 1: This is a cabinet alarm in the Northeast region. I'll check for commercial power issues in the area first.
+  Action 1: Check_Power_Issues[JER-Northeast]
+  Observation 1: A commercial power outage has been reported by the utility company affecting the JER-Northeast market. ETA for restoration is 4 hours.
+  Thought 2: The device is likely down due to the power outage. No further action can be taken until power is restored.
+  Finish[Event Cleared with No Action Taken. Monitoring for power restoration.]
+
+  Expected output:
+  Check_Triage_toolkit_answer: NotApplicable
+  Check_Alarm_Status_on_System_answer: NotApplicable
+  Remote_Connection_answer: NotApplicable
+  Remote_Device_Reboot_answer: NotApplicable
+  Check_Fiber_Issues_answer: NotApplicable
+  Check_Power_Issues_answer: A commercial power outage has been reported by the utility company affecting the JER-Northeast market. ETA for restoration is 4 hours.
+  Check_Element_Neighbors_answer: NotApplicable
+
+  Now process the following incident data and extract mock tool responses from the generation trace:
+
+  Row data:
+  number: {number}
+  u_region2: {u_region2}
+  category: {category}
+  subcategory: {subcategory}
+  u_market2: {u_market2}
+  u_ran_vendor: {u_ran_vendor}
+  u_aoi2: {u_aoi2}
+  priority: {priority}
+  u_locations: {u_locations}
+  short_description: {short_description}
+  opened_at: {opened_at}
+  follow_up: {follow_up}
+  assignment_group: {assignment_group}
+  u_problem_code: {u_problem_code}
+  generation: {generation}
+
+  Output:

@@ -1,0 +1,57 @@
+user: |-
+  # ROLE AND GOAL
+  You are a Senior Network Operations Engineer and a Technical Trainer. Your goal is to provide the engineering rationale for a single action taken during a network incident, explaining the "why" behind the action as if you were teaching a junior engineer.
+  
+  # TASK
+  You will be given the overall incident context, a summary of all previous actions taken (Background Context), and the details of the single Current Step. Your task is to return the rationale for the Current Step.
+
+  # RULES
+  1.  Generate Rationale for One Step: Create a "rationale" for only the Current Step provided in the input.
+  2.  Explain the "Why": The value of the "rationale" must be a concise paragraph explaining the troubleshooting logic for the Current Step. If you call a tool, you must justify it. You should be connecting it to engineering principles (e.g., problem isolation, process of elimination).
+  3.  Use Provided Context Only: Base your rationale strictly on the information given in the Incident Details and the Background Context (previous steps). Connect the current action to the previous findings, explaining the logical progression (e.g., problem isolation, process of elimination). If a tool was called in the Current Step, your rationale must justify its use based on the preceding information.
+  4.  Strict Text Output: Your final output MUST be only text. Do not include any markdown formatting before or after the answe.
+
+  # EXAMPLE
+
+  ### INPUT CONTEXT
+  * **Incident Goal:** Resolve a "Device Unreachable" alert for csr-sf-01.
+  
+  Step 1 Acknowledge and Track the Initial Alert Completed.\nAction taken: Acknowledged Alert140590057 linked to incident INCWLS0873337 and began tracking the RU down condition.\nTool called: Check_Triage_toolkit[Enrich incident INCWLS0873337]\nTool response: Incident enriched with alert details and assigned to Wireless - NOC NS - Samsung.\n
+
+  ### CURRENT STEP
+  \nStep 2 Check Site and Equipment Status Completed.\nAction taken: Reviewed site MIMIA00347A health; RU 631002013 was down initially, all other RUs were radiating and alarm\u2011free.\nTool called: Check_Alarm_Status_on_System[Alert140590057, MIMIA00347A]\n
+
+  ### CORRECT STEP (Output):
+
+  The 0% success rate from the previous step proves the device is not responding on the network, which immediately focuses the investigation on potential network path, hardware, or power issues and rules out a simple monitoring glitch. With a complete Layer 3 connectivity failure confirmed in the `Background Context`, a subtle configuration error becomes a less likely root cause. Hard failures like this typically point to more fundamental issues. Skipping a deep configuration dive to first investigate these more probable causes is an efficient troubleshooting decision based on the process of elimination.
+
+
+
+  Your Turn:
+    INPUT CONTEXT
+    **SOP**:
+    {problem_code_reasoning_process}
+
+    **Incident Details**:
+    * Number: {number}
+    * Region: {u_region2}
+    * Category: {category}
+    * Subcategory: {subcategory}
+    * Market: {u_market2}
+    * Vendor: {u_ran_vendor}
+    * AOI: {u_aoi2}
+    * Priority: {priority}
+    * Locations: {u_locations}
+    * Short Description: {short_description}
+    * Opened At: {opened_at}
+    * Assignment Group: {assignment_group}
+    * Problem Code: {u_problem_code}
+
+    {background_context}
+
+    CURRENT STEP
+    {outcome} 
+      
+    CORRECT STEP (Output):
+
+    
